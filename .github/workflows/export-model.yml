@@ -1,4 +1,4 @@
-name: AZ61の3Dモデルを生成
+name: AZ61の3Dモデルと表裏画像を生成
 
 on:
   push:
@@ -25,19 +25,21 @@ jobs:
         with:
           node-version: 22.21.1
           package-manager-cache: false
-      - name: 表示用GLBを生成
+      - name: 表示用GLBと表裏のPNGを生成
         run: |
           npm ci --ignore-scripts
           npm run export:model
           test -s output/board.glb
-      - name: モデルの変更を反映
+          test -s output/top.png
+          test -s output/bottom.png
+      - name: モデルと画像の変更を反映
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -- output/board.glb
+          git add -- output/board.glb output/top.png output/bottom.png
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'AZ61の3Dモデルを再生成'
+          git commit -m 'AZ61の3Dモデルと表裏画像を再生成'
           gh auth setup-git
           git push origin HEAD:main
