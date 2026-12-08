@@ -1,0 +1,43 @@
+name: AZ61の3Dモデルを生成
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: az61-model-main
+  cancel-in-progress: false
+
+jobs:
+  export:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22.21.1
+          package-manager-cache: false
+      - name: 表示用GLBを生成
+        run: |
+          npm ci --ignore-scripts
+          npm run export:model
+          test -s output/board.glb
+      - name: モデルの変更を反映
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- output/board.glb
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'AZ61の3Dモデルを再生成'
+          gh auth setup-git
+          git push origin HEAD:main

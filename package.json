@@ -1,0 +1,11 @@
+{
+  "name": "az61-connector",
+  "private": true,
+  "scripts": {
+    "export:model": "node scripts/export-model.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.2.1",
+    "occt-import-js": "0.0.23"
+  }
+}
